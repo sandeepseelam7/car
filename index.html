@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Mr Racer Game</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #333;
+  font-family: Arial;
+}
+
+.gameArea {
+  width: 400px;
+  height: 100vh;
+  background: #555;
+  margin: auto;
+  position: relative;
+  overflow: hidden;
+  border-left: 5px solid white;
+  border-right: 5px solid white;
+}
+
+.car {
+  width: 40px;
+  height: 70px;
+  background: red;
+  position: absolute;
+  bottom: 20px;
+  left: 180px;
+  border-radius: 10px;
+}
+
+.enemy {
+  width: 40px;
+  height: 70px;
+  background: yellow;
+  position: absolute;
+  top: -100px;
+  border-radius: 10px;
+}
+
+.roadLine {
+  width: 10px;
+  height: 100px;
+  background: white;
+  position: absolute;
+  left: 195px;
+}
+
+.score {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: white;
+  font-size: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="score">Score: 0</div>
+<div class="gameArea"></div>
+
+<script>
+const gameArea = document.querySelector(".gameArea");
+const scoreDisplay = document.querySelector(".score");
+
+let player = { speed: 5, score: 0 };
+let keys = { ArrowLeft: false, ArrowRight: false };
+let gameStart = false;
+
+document.addEventListener("keydown", keyDown);
+document.addEventListener("keyup", keyUp);
+
+function keyDown(e) {
+  keys[e.key] = true;
+  if (!gameStart) startGame();
+}
+
+function keyUp(e) {
+  keys[e.key] = false;
+}
+
+function startGame() {
+  gameStart = true;
+  player.score = 0;
+  gameArea.innerHTML = "";
+
+  for (let i = 0; i < 3; i++) {
+    let roadLine = document.createElement("div");
+    roadLine.classList.add("roadLine");
+    roadLine.style.top = (i * 150) + "px";
+    gameArea.appendChild(roadLine);
+  }
+
+  let car = document.createElement("div");
+  car.classList.add("car");
+  gameArea.appendChild(car);
+
+  player.x = car.offsetLeft;
+  player.y = car.offsetTop;
+
+  for (let i = 0; i < 3; i++) {
+    let enemy = document.createElement("div");
+    enemy.classList.add("enemy");
+    enemy.style.left = Math.floor(Math.random() * 350) + "px";
+    enemy.style.top = (i * -300) + "px";
+    gameArea.appendChild(enemy);
+  }
+
+  window.requestAnimationFrame(playGame);
+}
+
+function moveLines() {
+  let lines = document.querySelectorAll(".roadLine");
+  lines.forEach(function(line) {
+    if (line.offsetTop >= 600) {
+      line.style.top = "-100px";
+    }
+    line.style.top = line.offsetTop + player.speed + "px";
+  });
+}
+
+function isCollide(a, b) {
+  let aRect = a.getBoundingClientRect();
+  let bRect = b.getBoundingClientRect();
+  return !(
+    aRect.bottom < bRect.top ||
+    aRect.top > bRect.bottom ||
+    aRect.right < bRect.left ||
+    aRect.left > bRect.right
+  );
+}
+
+function moveEnemy(car) {
+  let enemies = document.querySelectorAll(".enemy");
+  enemies.forEach(function(enemy) {
+    if (isCollide(car, enemy)) {
+      alert("Game Over! Score: " + player.score);
+      gameStart = false;
+    }
+
+    if (enemy.offsetTop >= 600) {
+      enemy.style.top = "-300px";
+      enemy.style.left = Math.floor(Math.random() * 350) + "px";
+    }
+
+    enemy.style.top = enemy.offsetTop + player.speed + "px";
+  });
+}
+
+function playGame() {
+  let car = document.querySelector(".car");
+
+  if (gameStart) {
+    moveLines();
+    moveEnemy(car);
+
+    if (keys.ArrowLeft && player.x > 0) {
+      player.x -= player.speed;
+    }
+
+    if (keys.ArrowRight && player.x < 360) {
+      player.x += player.speed;
+    }
+
+    car.style.left = player.x + "px";
+
+    player.score++;
+    scoreDisplay.innerText = "Score: " + player.score;
+
+    window.requestAnimationFrame(playGame);
+  }
+}
+</script>
+
+</body>
+</html>
